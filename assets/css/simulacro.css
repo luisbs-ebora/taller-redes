@@ -1,0 +1,107 @@
+/* simulacro.css — «Simulacro del examen del Tema 2» (Redes locales, 1.º SMR) */
+.sm-pagina { max-width: 1060px; margin: 0 auto; }
+.sm-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0; }
+.sm-fila input { font: 700 18px var(--f-mono); width: 8ch; padding: 10px; border: 2px solid var(--linea); border-radius: 10px; background: var(--superficie); color: var(--tinta); }
+.sm-inicio, .sm-bloque, .sm-resumen, .sm-correccion { padding: 18px 20px; margin: 0 0 18px; }
+.sm-lista-bloques { margin: 0 0 8px; padding-left: 22px; font-weight: 700; }
+.sm-lista-bloques span { font-weight: 400; color: var(--tinta-2); }
+.sm-bloque h2, .sm-correccion h2 { margin: 0 0 10px; font-size: 22px; }
+
+/* Barra fija: caso, cronómetro y bloques */
+.sm-barra { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 0; margin-bottom: 10px; background: var(--papel); border-bottom: 2px solid var(--linea); }
+.sm-reloj { font: 800 24px var(--f-mono); padding: 4px 12px; border-radius: 10px; background: var(--tinta); color: var(--papel); min-width: 6ch; text-align: center; }
+.sm-reloj.poco { background: var(--mal); color: #fff; }
+.sm-pestanas { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 520px; }
+.sm-pestanas button { display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--linea); background: var(--superficie); color: var(--tinta); border-radius: 10px; padding: 6px 10px; font: 600 15px var(--f-texto); cursor: pointer; }
+.sm-pestanas button b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--papel-2); font: 700 13px var(--f-mono); }
+.sm-pestanas button small { font: 500 12px var(--f-mono); color: var(--tinta-2); }
+.sm-pestanas button.actual { border-color: var(--tinta); box-shadow: inset 0 -3px 0 var(--azul); }
+.sm-pestanas button.actual b { background: var(--azul); color: #fff; }
+.sm-pie { margin: 0 0 24px; }
+.sm-confirmar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 16px; border: 2px solid var(--ambar); background: var(--ambar-2); border-radius: 12px; }
+.sm-confirmar p { margin: 0; flex: 1 1 260px; font-weight: 700; }
+
+/* Preguntas */
+.sm-caso { display: grid; gap: 10px; padding: 12px 14px; margin: 0 0 12px; border: 2px solid var(--linea); border-radius: 12px; background: var(--papel); }
+.sm-num { margin: 0; font: 700 15px var(--f-mono); color: var(--azul); }
+.sm-pregunta { display: grid; gap: 4px; }
+.sm-pregunta span { font-weight: 700; }
+.sm-pregunta select { font: 500 16px var(--f-texto); padding: 9px 10px; border: 2px solid var(--linea); border-radius: 8px; background: var(--superficie); color: var(--tinta); max-width: 100%; width: 100%; }
+.sm-nota { color: var(--tinta-2); font-size: 16px; }
+
+/* Bloque 1: el armario */
+.sm-armario { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.sm-rack { position: relative; height: 440px; border: 2px solid var(--tinta); border-radius: 14px; overflow: hidden; background: #e9e2d4; }
+.sm-lienzo { display: block; width: 100%; height: 100%; touch-action: none; }
+.sm-ayuda { position: absolute; left: 10px; bottom: 6px; margin: 0; font: 500 12px var(--f-mono); color: #4f5866; pointer-events: none; }
+.sm-marca { position: absolute; left: 0; top: 0; pointer-events: none; }
+/* gota con la punta a la izquierda: la punta toca el borde derecho del elemento */
+.sm-marca span { display: grid; place-items: center; width: 30px; height: 30px; margin: -15px 0 0 8px; border-radius: 50% 50% 50% 4px; transform: rotate(45deg); background: #ff6a3d; border: 2px solid #1d2430; box-shadow: 0 2px 0 rgba(29,36,48,.3); }
+.sm-marca span::after { content: '?'; transform: rotate(-45deg); font: 800 17px var(--f-titulo); color: #fff; }
+.sm-marca span { font-size: 0; }
+.sm-lado > p { margin-top: 0; }
+.sm-elementos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.sm-elementos button { border: 2px solid var(--linea); background: var(--superficie); color: var(--tinta); border-radius: 999px; padding: 7px 12px; font: 600 15px var(--f-texto); cursor: pointer; }
+.sm-elementos button.hecho { border-color: var(--azul); }
+.sm-elementos button.actual { background: #ff6a3d; border-color: #1d2430; color: #fff; }
+
+/* Bloque 2: piezas */
+.sm-piezas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); gap: 14px; }
+.sm-pieza { display: grid; gap: 10px; align-content: start; padding: 12px 14px; border: 2px solid var(--linea); border-radius: 12px; background: var(--papel); }
+.sm-lienzo-pieza { background: #fffaf2; border: 1px solid var(--linea); border-radius: 10px; padding: 8px 6px; }
+.sm-dibujo { display: block; width: 100%; height: auto; }
+.sm-cubierta { font: 700 13px var(--f-mono); fill: #1d2430; letter-spacing: .02em; }
+.sm-cubierta.claro { fill: #f3ece0; }
+
+/* Bloque 3: los hilos */
+.sm-orden { display: grid; gap: 10px; padding: 14px; margin: 0 0 14px; border: 2px solid var(--linea); border-radius: 12px; background: var(--papel); justify-items: start; }
+.sm-rj45 { width: 100%; max-width: 720px; border: 3px solid var(--tinta); border-radius: 14px 14px 10px 10px; background: #e3f1f8; padding: 10px 10px 6px; color: #1d2430; }
+.sm-pines { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.sm-pin { display: grid; justify-items: center; align-content: start; gap: 4px; min-height: 120px; padding: 6px 2px; border: 2px dashed #8592a6; border-radius: 10px; background: #fffaf2; cursor: pointer; }
+.sm-pin > b { font: 800 15px var(--f-mono); }
+.sm-pin.lleno { border-style: solid; border-color: #1d2430; }
+.sm-pin.libre { border-color: #ff6a3d; }
+.sm-pin.sobre { background: #ffe1d4; border-color: #ff6a3d; border-style: solid; }
+.sm-hueco { font-size: 28px; line-height: 1; color: #8592a6; }
+.sm-pestana { margin: 6px auto 0; width: 40%; text-align: center; font: 500 12px var(--f-mono); border-top: 3px solid #1d2430; padding-top: 2px; }
+.sm-pin .sm-ficha { flex-direction: column; padding: 4px 2px; border: 0; background: none; width: 100%; }
+.sm-pin .sm-ficha span:last-child { font-size: 11.5px; line-height: 1.15; text-align: center; word-break: break-word; }
+.sm-bandeja { display: flex; flex-wrap: wrap; gap: 8px; min-height: 52px; width: 100%; padding: 8px; border: 2px solid var(--linea); border-radius: 10px; background: var(--superficie); }
+.sm-vacia { align-self: center; color: var(--tinta-2); font-size: 15px; }
+.sm-ficha { display: inline-flex; align-items: center; gap: 8px; padding: 7px 10px; border: 2px solid var(--linea); border-radius: 10px; background: var(--papel); color: var(--tinta); font: 600 15px var(--f-texto); cursor: grab; touch-action: none; user-select: none; }
+.sm-ficha.elegida { outline: 3px solid #ff6a3d; outline-offset: 2px; }
+.sm-ficha.arrastrando { opacity: .35; }
+.sm-ficha .lt-hilo { width: 26px; height: 26px; flex: none; }
+.sm-fantasma { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; box-shadow: 0 8px 18px rgba(0,0,0,.25); background: var(--superficie); }
+
+/* Bloque 4: testers */
+.sm-testers { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+.sm-testers .lt-tester { margin: 0; }
+
+/* Corrección */
+.sm-resumen table { width: 100%; border-collapse: collapse; }
+.sm-resumen th, .sm-resumen td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--linea); }
+.sm-resumen tfoot td { font-weight: 800; border-bottom: 0; }
+.sm-correccion ol { padding-left: 22px; margin: 0; }
+.sm-fallo { margin: 0 0 14px; }
+.sm-fallo p { margin: 2px 0; }
+.sm-correccion .ok, .sm-fallo .ok { color: var(--bien); font-weight: 700; }
+.sm-fallo .ko { color: var(--mal); font-weight: 700; }
+.sm-porque { color: var(--tinta-2); }
+.sm-finales { margin-bottom: 30px; }
+
+@media (max-width: 820px) {
+  .sm-armario { grid-template-columns: 1fr; }
+  .sm-rack { height: 340px; }
+  .sm-pestanas button span { display: none; }
+  .sm-reloj { font-size: 20px; }
+}
+@media (max-width: 520px) {
+  .sm-pines { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sm-piezas, .sm-testers { grid-template-columns: 1fr; }
+  .sm-inicio, .sm-bloque, .sm-resumen, .sm-correccion { padding: 14px 12px; }
+  .sm-testers .lt-led { width: 21px; height: 21px; font-size: 11px; }
+  .sm-testers .lt-cable { width: 12px; }
+}
+.sm-bloque h2 .etiqueta, .sm-correccion h2 .etiqueta { display: table; margin: 0 0 10px; }
+.sm-resumen td:nth-child(2), .sm-resumen td:nth-child(3) { white-space: nowrap; }

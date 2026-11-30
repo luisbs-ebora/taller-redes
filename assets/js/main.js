@@ -10,6 +10,7 @@ import { vistaAnaliza } from './vistas/analiza.js';
 import { vistaAnalizaMedio } from './vistas/analizaMedio.js';
 import { vistaMedio } from './vistas/medio.js';
 import { vistaLatiguillo } from './vistas/latiguillo.js';
+import { vistaSimulacro } from './vistas/simulacro.js';
 import { ESCENA_RED, ESCENA_RACK } from './animado/escenas.js';
 
 const main = document.getElementById('contenido');
@@ -34,6 +35,7 @@ const RUTAS = [
   [/^analiza-medio(\?.*)?$/, () => vistaAnalizaMedio()],
   [/^medio$/, () => vistaMedio()],
   [/^latiguillo$/, () => vistaLatiguillo()],
+  [/^simulacro(\?.*)?$/, () => vistaSimulacro()],
   [/^(practica|examen)$/, m => vistaDisenio(m[1])],
 ];
 
