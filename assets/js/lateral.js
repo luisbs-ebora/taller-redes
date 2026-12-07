@@ -68,7 +68,7 @@ export function crearLateral(aside, boton, extras = []) {
       for (const x of bloques) x.det.open = x.t.id === temaAbierto;
     }
     // En el examen el menú se recoge para dejar todo el ancho; el botón lo vuelve a sacar.
-    ocultoPorExamen = /(^|\/)examen$/.test(ruta);
+    ocultoPorExamen = /(^|\/)examen(-tema2)?$/.test(ruta);
     abiertoMovil = false;
     pintar();
   }

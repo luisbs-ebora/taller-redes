@@ -1,8 +1,13 @@
 // api.js — Práctica: se genera y corrige en el navegador (no cuenta para nota).
 //          Examen: lo genera y corrige el Apps Script (la página solo envía y muestra).
-import { URL_SCRIPT } from './config.js';
+// config.js se importa entero: así un examen que todavía no tiene su línea en config.js no rompe la web.
+import * as config from './config.js';
 
-export function scriptConfigurado() { return /^https:\/\/script\.google(usercontent)?\.com\//.test(URL_SCRIPT) || URL_SCRIPT.startsWith('/'); }
+// El examen del Tema 1 usa EXAMEN_ACTIVO y URL_SCRIPT. Los demás, su entrada en EXAMENES: { t2: { activo: true, url: '…/exec' } }
+const URL_T1 = String(config.URL_SCRIPT || '');
+export function configExamen(id) { const e = (config.EXAMENES || {})[id]; return { activo: !!(e && e.activo), url: String((e && e.url) || '') }; }
+const urlDe = idExamen => idExamen ? configExamen(idExamen).url : URL_T1;
+export function scriptConfigurado(idExamen) { const u = urlDe(idExamen); return /^https:\/\/script\.google(usercontent)?\.com\//.test(u) || u.startsWith('/'); }
 
 let motorListo = null;
 function cargarScript(src) {
@@ -28,7 +33,7 @@ async function casoDesdeId(casoId) {
   return { M, def, caso: M.crearCaso(def, Number(m[2])) };
 }
 
-export async function llamar(accion, datos = {}) {
+export async function llamar(accion, datos = {}, idExamen) {
   if (accion === 'practica-empezar') {
     const seed = Math.floor(Math.random() * 2147483647);
     const casoId = `L-${datos.ejercicio}-${seed}`;
@@ -39,7 +44,8 @@ export async function llamar(accion, datos = {}) {
     const { M, def, caso } = await casoDesdeId(datos.casoId);
     return { ok: true, resultado: M.corregir(def, caso, JSON.parse(JSON.stringify(datos.respuesta))), solucionEjemplo: caso.solucionEjemplo };
   }
-  if (!scriptConfigurado()) throw new Error('La web aún no está conectada con la hoja de notas. Avisa al profesor.');
+  const URL_SCRIPT = urlDe(idExamen);
+  if (!scriptConfigurado(idExamen)) throw new Error('La web aún no está conectada con la hoja de notas. Avisa al profesor.');
   let r;
   try {
     // text/plain evita la petición previa CORS que Apps Script no admite
@@ -49,6 +55,7 @@ export async function llamar(accion, datos = {}) {
   }
   let j;
   try { j = await r.json(); } catch (e) { throw new Error('Respuesta inesperada del servidor.'); }
-  if (!j.ok) throw new Error(j.error || 'Error desconocido.');
+  // definitivo: el servidor ya no va a admitir esa entrega (fuera de plazo, ya entregada…); la página deja de insistir
+  if (!j.ok) { const e = new Error(j.error || 'Error desconocido.'); e.definitivo = !!j.definitivo; throw e; }
   return j;
 }

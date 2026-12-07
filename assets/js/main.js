@@ -11,6 +11,7 @@ import { vistaAnalizaMedio } from './vistas/analizaMedio.js';
 import { vistaMedio } from './vistas/medio.js';
 import { vistaLatiguillo } from './vistas/latiguillo.js';
 import { vistaSimulacro } from './vistas/simulacro.js';
+import { vistaExamenTema2 } from './vistas/examenTema2.js';
 import { ESCENA_RED, ESCENA_RACK } from './animado/escenas.js';
 
 const main = document.getElementById('contenido');
@@ -37,6 +38,7 @@ const RUTAS = [
   [/^latiguillo$/, () => vistaLatiguillo()],
   [/^simulacro(\?.*)?$/, () => vistaSimulacro()],
   [/^(practica|examen)$/, m => vistaDisenio(m[1])],
+  [/^examen-tema2$/, () => vistaExamenTema2()],
 ];
 
 let turno = 0;
@@ -67,10 +69,11 @@ async function navegar() {
 // El menú lateral se monta aparte: si fallara, la web sigue funcionando sin él. El examen solo sale en el menú cuando está activo.
 let lateral = null;
 const rutaActual = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')).replace(/\/$/, '');
-import('./config.js').then(c => c.EXAMEN_ACTIVO, () => false).then(activo => {
+import('./config.js').then(c => [c.EXAMEN_ACTIVO ? { href: '#/examen', titulo: 'Examen' } : null,
+  c.EXAMENES && c.EXAMENES.t2 && c.EXAMENES.t2.activo ? { href: '#/examen-tema2', titulo: 'Examen del Tema 2' } : null].filter(Boolean), () => []).then(examenes => {
   try {
     lateral = crearLateral(document.getElementById('lateral'), document.getElementById('btn-lateral'),
-      activo ? [{ rotulo: 'Evaluación', items: [{ href: '#/examen', titulo: 'Examen' }] }] : []);
+      examenes.length ? [{ rotulo: 'Evaluación', items: examenes }] : []);
     lateral.actualizar(rutaActual());
   } catch (e) { console.error(e); document.getElementById('btn-lateral').hidden = true; }
 });

@@ -75,7 +75,7 @@
 .sm-fantasma { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; box-shadow: 0 8px 18px rgba(0,0,0,.25); background: var(--superficie); }
 
 /* Bloque 4: testers */
-.sm-testers { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+.sm-testers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 12px; }
 .sm-testers .lt-tester { margin: 0; }
 
 /* Corrección */
@@ -105,3 +105,13 @@
 }
 .sm-bloque h2 .etiqueta, .sm-correccion h2 .etiqueta { display: table; margin: 0 0 10px; }
 .sm-resumen td:nth-child(2), .sm-resumen td:nth-child(3) { white-space: nowrap; }
+
+/* Examen del Tema 2 (#/examen-tema2): la misma pantalla del simulacro, sin correcciones */
+.ex2 .ld-led.on.otro { fill: var(--bien); }   /* el tester del dibujo no avisa con otro color de la luz que no está en su sitio */
+.ex2 .lt-bloque { margin: 0 0 16px; }
+.ex2 .sm-barra .chip { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex2-nota { margin: 6px 0 14px; font: 800 64px/1 var(--f-titulo); }
+.ex2-nota small { font-size: 28px; color: var(--tinta-2); }
+.ex2-detalle { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.ex2-detalle .ko { color: var(--mal); font-weight: 700; }
+.ex2 .sm-lado .btn.peq { justify-self: start; }
