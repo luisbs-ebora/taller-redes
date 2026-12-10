@@ -5,7 +5,7 @@
 // recoge lo que hace el alumno y lo envía. Mientras dura el examen no se dice si algo está bien o mal.
 import { h, progreso } from '../util.js';
 import { llamar, scriptConfigurado, configExamen } from '../api.js';
-import { OPCIONES_NOMBRE, OPCIONES_PANTALLA, OPCIONES_MEDIO, OPCIONES_CONECTOR, OPCIONES_LECTURA, OPCIONES_CAUSA } from '../practica/Simulacro.js';
+import { OPCIONES_NOMBRE, OPCIONES_FUNCION, OPCIONES_PANTALLA, OPCIONES_MEDIO, OPCIONES_USO_MEDIO, OPCIONES_CONECTOR, OPCIONES_LECTURA, OPCIONES_CAUSA, ELEMENTOS, CONECTORES } from '../practica/Simulacro.js';
 import { TAREAS } from '../practica/Latiguillo.js';
 import { dibujoPieza } from './simulacroDibujos.js';
 import { crearVisorRack } from './rackVisor.js';
@@ -15,14 +15,27 @@ const ID_EXAMEN = 't2', CLAVE = 'sesion:examen:t2';
 const TITULOS = ['Identifica el elemento del armario', 'Identifica el medio y el conector', 'Haz el latiguillo', 'Diagnostica el tester'];
 const OPCIONES_CATEGORIA = [['5e', 'Cat 5e'], ['6', 'Cat 6'], ['6A', 'Cat 6A'], ['7', 'Cat 7'], ['8', 'Cat 8']];
 const PUNTOS = { b1: 2, b2: 2.5, b3: 3, b4: 2.5 };
+const PREGUNTA_PIEZA = { pantalla: 'según la cubierta y lo que se ve al pelarlo, ¿qué protección (apantallamiento) tiene?', cat: '¿qué categoría es?', conector: '¿qué conector es?', medio: '¿qué medio de transmisión es?', uso: '¿para qué se usa?' };
 const nota = n => Number(n).toLocaleString('es-ES', { maximumFractionDigits: 2 });
 const lista = (v, n) => Array.from({ length: n }, (_, i) => (Array.isArray(v) && v[i] !== undefined ? v[i] : null));
+/** Las mismas opciones en otro orden, fijo para cada examen y cada pregunta (al recargar no cambia). */
+function desordenar(opciones, clave) {
+  let a = 2166136261; for (const c of clave) a = Math.imul(a ^ c.charCodeAt(0), 16777619);
+  const r = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const l = opciones.slice();
+  for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+  return l;
+}
+/** Qué hay que contestar de cada pieza del bloque 2 (el uso, solo si el examen lo pregunta y solo de los cables). */
+const clavesPieza = (it, uso) => [...(it.tipo === 'par' ? ['pantalla', 'cat'] : it.tipo === 'conector' ? ['conector'] : ['medio']), ...(uso && it.tipo !== 'conector' ? ['uso'] : [])];
+// Para escribir, al corregir, el texto de cada respuesta a partir de su tipo
+const LISTAS = { nombre: OPCIONES_NOMBRE, funcion: OPCIONES_FUNCION, pantalla: OPCIONES_PANTALLA, cat: OPCIONES_CATEGORIA, medio: OPCIONES_MEDIO, uso: OPCIONES_USO_MEDIO, conector: OPCIONES_CONECTOR, lectura: OPCIONES_LECTURA, causa: OPCIONES_CAUSA };
 
 /** Respuestas en blanco para un caso (o las guardadas, si son de este mismo examen). */
 function respuestas(caso, previas) {
   const p = previas || {};
   return {
-    b1: lista(p.b1, caso.b1.elementos.length),
+    b1: lista(p.b1, caso.b1.elementos.length), b1f: lista(p.b1f, caso.b1.elementos.length),
     b2: lista(p.b2, caso.b2.items.length).map(x => x || {}),
     b3: lista(p.b3, caso.b3.cables.length).map(x => x || { extremos: [Array(8).fill(null), Array(8).fill(null)], crimpado: [false, false], cortes: 0 }),
     b4: lista(p.b4, caso.b4.lecturas.length).map(x => x || {}),
@@ -96,8 +109,8 @@ export function vistaExamenTema2() {
   const barra = h('div.sm-barra'), cuerpo = h('div.sm-cuerpo'), pie = h('div.sm-pie');
   const hechas = b => {
     const r = s.resp, it = s.caso.b2.items;
-    if (b === 0) return [r.b1.filter(Boolean).length, r.b1.length];
-    if (b === 1) return [it.reduce((n, x, i) => n + (x.tipo === 'par' ? (r.b2[i].pantalla ? 1 : 0) + (r.b2[i].cat ? 1 : 0) : (r.b2[i].medio || r.b2[i].conector ? 1 : 0)), 0), it.reduce((n, x) => n + (x.tipo === 'par' ? 2 : 1), 0)];
+    if (b === 0) return s.caso.b1.funcion ? [r.b1.filter(Boolean).length + r.b1f.filter(Boolean).length, r.b1.length * 2] : [r.b1.filter(Boolean).length, r.b1.length];
+    if (b === 1) return [it.reduce((n, x, i) => n + clavesPieza(x, s.caso.b2.uso).filter(k => r.b2[i][k]).length, 0), it.reduce((n, x) => n + clavesPieza(x, s.caso.b2.uso).length, 0)];
     if (b === 2) return [r.b3.filter(c => c.crimpado[0] && c.crimpado[1]).length, r.b3.length];
     return [r.b4.reduce((n, x) => n + (x.que ? 1 : 0) + (x.causa ? 1 : 0), 0), r.b4.length * 2];
   };
@@ -130,11 +143,9 @@ export function vistaExamenTema2() {
     if (visor) visor.activo(b === 0);
     const cab = h('h2', h('span.etiqueta', `Bloque ${b + 1} · ${nota(P['b' + (b + 1)])} puntos`), ' ' + TITULOS[b]);
     if (b === 0) cuerpo.replaceChildren(cab, bloqueArmario());
-    if (b === 1) cuerpo.replaceChildren(cab, h('p', `${s.caso.b2.items.length} piezas. Mira cada dibujo (y lo que pone en la cubierta) y contesta.`),
+    if (b === 1) cuerpo.replaceChildren(cab, h('p', `${s.caso.b2.items.length} piezas. Mira cada dibujo (y lo que pone en la cubierta) y contesta. Ojo: las opciones de cada lista no salen siempre en el mismo orden.`),
       h('div.sm-piezas', s.caso.b2.items.map((it, i) => h('div.sm-pieza', h('p.sm-num', `Pieza ${i + 1}`), h('div.sm-lienzo-pieza', { html: dibujoPieza(it) }),
-        it.tipo === 'par' ? [elegir(`Pieza ${i + 1}: según la cubierta y lo que se ve al pelarlo, ¿qué protección (apantallamiento) tiene?`, OPCIONES_PANTALLA, s.resp.b2[i], 'pantalla'), elegir(`Pieza ${i + 1}: ¿qué categoría es?`, OPCIONES_CATEGORIA, s.resp.b2[i], 'cat')]
-          : it.tipo === 'conector' ? elegir(`Pieza ${i + 1}: ¿qué conector es?`, OPCIONES_CONECTOR, s.resp.b2[i], 'conector')
-            : elegir(`Pieza ${i + 1}: ¿qué medio de transmisión es?`, OPCIONES_MEDIO, s.resp.b2[i], 'medio')))));
+        clavesPieza(it, s.caso.b2.uso).map(k => elegir(`Pieza ${i + 1}: ${PREGUNTA_PIEZA[k]}`, desordenar(LISTAS[k], `${s.casoId}-${i}-${k}`), s.resp.b2[i], k))))));
     if (b === 2) cuerpo.replaceChildren(cab,
       h('p', s.caso.b3.cables.length > 1 ? 'Dos latiguillos, cada uno con su norma. ' : '', 'Se hace como en la práctica: mete los hilos en los dos conectores, crimpa y pasa el tester. Un latiguillo solo cuenta si está crimpado y los 8 hilos de cada conector están en su sitio; si te has equivocado, corta ese conector y repítelo.'),
       ...bloqueCables());
@@ -148,7 +159,7 @@ export function vistaExamenTema2() {
   const marca = h('div.sm-marca', { 'aria-hidden': 'true' }, h('span', '?'));
   const marco = h('div.sm-rack', lienzo, marca, h('p.sm-ayuda', 'Arrastra para girar · rueda para acercar'));
   function bloqueArmario() {
-    const el = s.caso.b1.elementos, n = Math.min(s.elemento || 0, el.length - 1);
+    const el = s.caso.b1.elementos, n = Math.min(s.elemento || 0, el.length - 1), f = !!s.caso.b1.funcion;
     if (!visorPromesa) visorPromesa = crearVisorRack(lienzo, marca).then(v => {
       visor = v;
       if (!v) { marco.replaceChildren(h('p.aviso', 'Este navegador no puede mostrar el armario en 3D. Avisa al profesor.')); return; }
@@ -158,9 +169,10 @@ export function vistaExamenTema2() {
     else if (visor) { visor.activo(true); visor.resaltar(el[n]); }
     const marcar = i => { if (n === i) return; s.elemento = i; guardar(); pintarExamen(); };
     return h('div.sm-armario', marco,
-      h('div.sm-lado', h('p', `${el.length} elementos del armario del aula. Elige uno: se marca en naranja. Di qué es.`),
-        h('div.sm-elementos', el.map((_, i) => h('button' + (i === n ? '.actual' : '') + (s.resp.b1[i] ? '.hecho' : ''), { type: 'button', onclick: () => marcar(i) }, `Elemento ${i + 1}`))),
-        h('div.sm-caso', h('p.sm-num', `Elemento ${n + 1}`), elegir(`Elemento ${n + 1}: ¿qué es?`, OPCIONES_NOMBRE, s.resp.b1, n)),
+      h('div.sm-lado', h('p', `${el.length} elementos del armario del aula. Elige uno: se marca en naranja. Di qué es${f ? ' y para qué sirve' : ''}.`),
+        h('div.sm-elementos', el.map((_, i) => h('button' + (i === n ? '.actual' : '') + (s.resp.b1[i] && (!f || s.resp.b1f[i]) ? '.hecho' : ''), { type: 'button', onclick: () => marcar(i) }, `Elemento ${i + 1}`))),
+        h('div.sm-caso', h('p.sm-num', `Elemento ${n + 1}`), elegir(`Elemento ${n + 1}: ¿qué es?`, OPCIONES_NOMBRE, s.resp.b1, n),
+          f ? elegir(`Elemento ${n + 1}: ¿para qué sirve?`, OPCIONES_FUNCION, s.resp.b1f, n) : null),
         n < el.length - 1 ? h('button.btn.sec.peq', { type: 'button', onclick: () => marcar(n + 1) }, `Elemento ${n + 2} →`) : null));
   }
 
@@ -186,7 +198,7 @@ export function vistaExamenTema2() {
     document.body.append(dlg); dlg.showModal();
   }
   /** Lo que se envía: solo lo que ha hecho el alumno. */
-  const respuesta = () => ({ b1: s.resp.b1.slice(), b2: s.resp.b2.map(x => ({ ...x })),
+  const respuesta = () => ({ b1: s.resp.b1.slice(), b1f: s.resp.b1f.slice(), b2: s.resp.b2.map(x => ({ ...x })),
     b3: s.resp.b3.map(c => ({ e1: c.extremos[0].slice(), e2: c.extremos[1].slice(), crimpado: c.crimpado.slice(), cortes: c.cortes || 0 })), b4: s.resp.b4.map(x => ({ ...x })) });
   async function enviar(automatico) {
     if (enviando || !s) return;
@@ -222,8 +234,24 @@ export function vistaExamenTema2() {
       h('table', h('thead', h('tr', h('th', 'Bloque'), h('th', 'Nota'), h('th', 'Aciertos'))),
         h('tbody', (r.bloques || []).map((b, i) => h('tr', h('td', `${i + 1}. ${b.titulo}`), h('td', `${nota(b.nota)} / ${nota(b.max)}`), h('td', `${b.aciertos} de ${b.total}`))))),
       h('p.sm-nota', 'Esta es la nota de la parte práctica. La teoría va aparte, en el test.')));
-    if (r.detalle) r.detalle.forEach((qs, i) => partes.push(h('section.tarjeta.sm-correccion', h('h2', h('span.etiqueta', `Bloque ${i + 1}`), ' ' + TITULOS[i]),
-      h('ul.ex2-detalle', qs.map(q => h('li' + (q.ok ? '.ok' : '.ko'), `${q.ok ? '✓' : '✗'} ${q.que}`))))));
+    // Como en el simulacro: de cada bloque, los fallos con lo que se contestó (y la buena y el porqué, si el profesor la enseña)
+    if (r.detalle) {
+      const texto = (q, v) => v === null || v === undefined || v === '' ? 'sin contestar' : q.tipo === 'cable' ? v : ((LISTAS[q.tipo] || []).find(o => o[0] === v) || [0, v])[1];
+      const porque = q => { const b = q.buena, de = (l, id) => (l.find(o => o[0] === id) || [0, ''])[1];
+        if (q.tipo === 'nombre') return ELEMENTOS[b] ? ELEMENTOS[b].porque : '';
+        if (q.tipo === 'funcion') return ELEMENTOS[b] ? `${ELEMENTOS[b].nombre}: ${ELEMENTOS[b].funcion.toLowerCase()}.` : '';
+        if (q.tipo === 'conector') return CONECTORES[b] ? CONECTORES[b].porque : '';
+        if (q.tipo === 'pantalla' || q.tipo === 'cat') return 'Viene impreso en la cubierta del cable.';
+        if (q.tipo === 'medio' || q.tipo === 'uso') return `${de(OPCIONES_MEDIO, b)}: ${de(OPCIONES_USO_MEDIO, b).toLowerCase()}.`;
+        if (q.tipo === 'lectura' || q.tipo === 'causa') return `${de(OPCIONES_LECTURA, b)}: ${de(OPCIONES_CAUSA, b).toLowerCase()}.`;
+        return ''; };
+      const fila = q => h('li.sm-fallo', h('p', h('strong', q.que)), 'tuya' in q ? h('p', 'Tu respuesta: ', h('span.ko', texto(q, q.tuya))) : null,
+        'buena' in q ? h('p', 'La buena: ', h('span.ok', texto(q, q.buena))) : null, 'buena' in q && porque(q) ? h('p.sm-porque', porque(q)) : null);
+      r.detalle.forEach((qs, i) => { const fallos = qs.filter(q => !q.ok), b = (r.bloques || [])[i];
+        partes.push(h('section.tarjeta.sm-correccion', h('h2', h('span.etiqueta', b ? `Bloque ${i + 1} · ${nota(b.nota)} / ${nota(b.max)}` : `Bloque ${i + 1}`), ' ' + TITULOS[i]),
+          fallos.length ? h('ol', fallos.map(fila)) : h('p.ok', 'Todo bien en este bloque.'),
+          i === 2 ? h('p.sm-nota', 'Un latiguillo solo cuenta si está crimpado y los 8 hilos de cada conector siguen la norma que se pedía.') : null)); });
+    }
     partes.push(h('div.sm-fila.sm-finales', h('a.btn.sec', { href: '#/' }, 'Volver al inicio')));
     raiz.replaceChildren(...partes);
     window.scrollTo({ top: 0 });
